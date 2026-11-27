@@ -1,0 +1,214 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.147'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+
+    exclude("**/*.bbmodel")
+    exclude("src/generated/**/.cache")
+}
+
+repositories {
+    flatDir { dirs 'libs' }
+    maven { url = "https://maven.createmod.net" }
+    maven { url = "https://maven.ithundxr.dev/snapshots" }
+    maven { url = "https://maven.firstdark.dev/snapshots" }
+    exclusiveContent {
+        forRepository { maven { url = "https://api.modrinth.com/maven" } }
+        filter { includeGroup "maven.modrinth" }
+    }
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            programArguments.addAll '--quickPlaySingleplayer', 'New World'
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+        }
+
+        data {
+            data()
+
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+def devModsDir = file("$buildDir/dev-mods")
+def devModUrls = [
+        "kubejs-neoforge-${kubejs_dev_version}.jar"                              :
+                "https://maven.latvian.dev/releases/dev/latvian/mods/kubejs-neoforge/${kubejs_dev_version}/kubejs-neoforge-${kubejs_dev_version}.jar",
+        "rhino-${rhino_dev_version}.jar"                                          :
+                "https://maven.latvian.dev/releases/dev/latvian/mods/rhino/${rhino_dev_version}/rhino-${rhino_dev_version}.jar",
+        "ponderjs-neoforge-${minecraft_version}-${ponderjs_dev_jar_version}.jar" :
+                "https://api.modrinth.com/maven/maven/modrinth/ponder/${ponderjs_dev_version}/ponderjs-neoforge-${minecraft_version}-${ponderjs_dev_jar_version}.jar",
+]
+
+def downloadDevMods = tasks.register("downloadDevMods") {
+    group = "verification"
+    description = "Fetches KubeJS, Rhino and Ponder for KubeJS so runClient can execute exported scripts."
+    inputs.property("jars", devModUrls.keySet().toList())
+    outputs.dir(devModsDir)
+    doLast {
+        devModsDir.mkdirs()
+        devModUrls.each { name, url ->
+            def jar = new File(devModsDir, name)
+            if (jar.isFile() && jar.length() > 0L) {
+                return
+            }
+            logger.lifecycle("Downloading ${name}")
+            def partial = new File(devModsDir, name + ".part")
+            new URL(url).withInputStream { input ->
+                partial.withOutputStream { output -> output << input }
+            }
+            partial.renameTo(jar)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    implementation("com.simibubi.create:create-${minecraft_version_for_deps}:${create_version}:slim") { transitive = false }
+    implementation("net.createmod.ponder:ponder-neoforge:${ponder_version}")
+    compileOnly("dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version_for_deps}:${flywheel_version}")
+    runtimeOnly("dev.engine-room.flywheel:flywheel-neoforge-${minecraft_version_for_deps}:${flywheel_version}")
+    implementation("com.tterrag.registrate:Registrate:${registrate_version}")
+    implementation("com.lowdragmc.ldlib2:ldlib2-neoforge-${minecraft_version_for_deps}:${ldlib2_version}:all")
+    implementation("com.rieno:guided-tutorials:${guided_tutorials_version}:ldlib2")
+    jarJar("com.rieno:guided-tutorials:${guided_tutorials_version}:ldlib2")
+
+    localRuntime files(devModUrls.keySet().collect { new File(devModsDir, it) }).builtBy(downloadDevMods)
+
+    if (project.findProperty('devAeronautics') != 'false') {
+        localRuntime("maven.modrinth:create-aeronautics:${aeronautics_dev_version}")
+        localRuntime("maven.modrinth:sable:${sable_dev_version}")
+    }
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+def kubeJSExportDir = layout.projectDirectory.dir("run/config/easyponders/export/kubejs")
+def kubeJSScriptsDir = layout.projectDirectory.dir("run/kubejs/client_scripts")
+def kubeJSAssetsDir = layout.projectDirectory.dir("run/kubejs/assets/kubejs/ponder")
+
+tasks.register("copyKubeJSScripts", Copy) {
+    group = "verification"
+    description = "Copies exported scripts into the dev client's KubeJS client_scripts folder."
+    from(kubeJSExportDir.dir("client_scripts")) {
+        include "*.js"
+    }
+    into(kubeJSScriptsDir)
+}
+
+tasks.register("copyKubeJSSchematics", Copy) {
+    group = "verification"
+    description = "Copies exported schematics into the dev client's KubeJS asset folder."
+    from(kubeJSExportDir.dir("assets/kubejs/ponder")) {
+        include "**/*.nbt"
+    }
+    into(kubeJSAssetsDir)
+}
+
+tasks.register("copyKubeJSExport") {
+    group = "verification"
+    description = "Copies a whole exported KubeJS bundle where the dev client will load it."
+    dependsOn("copyKubeJSScripts", "copyKubeJSSchematics")
+    doLast {
+        if (!kubeJSExportDir.asFile.isDirectory()) {
+            logger.lifecycle("No export yet at ${kubeJSExportDir.asFile} - launch the client, " +
+                    "open the studio, then use Export KubeJS.")
+        } else {
+            logger.lifecycle("KubeJS export mirrored into run/kubejs. In game: " +
+                    "/kubejs reload client_scripts, then /ponder <anchor item>")
+        }
+    }
+}
+
+tasks.named("runClient") {
+    dependsOn("downloadDevMods", "copyKubeJSExport")
+}

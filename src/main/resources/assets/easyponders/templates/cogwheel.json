@@ -1,0 +1,333 @@
+{
+  "id": "cogwheel",
+  "name": "Cogwheel",
+  "description": "Create's Cogwheel scene - adjacent cogs relay rotation.",
+  "iconItem": "create:cogwheel",
+  "schematic": "cog/small",
+  "project": {
+    "version": 3,
+    "anchorItem": "",
+    "sharedTexts": [],
+    "indexExclusions": [],
+    "tags": [],
+    "macros": [],
+    "scenes": [
+      {
+        "id": "cogwheel",
+        "titleId": "cogwheel",
+        "titleFallback": "Relaying rotational force using Cogwheels",
+        "schematic": "",
+        "basePlate": [
+          0,
+          0,
+          5
+        ],
+        "removeShadow": false,
+        "autoFinish": false,
+        "tags": [],
+        "highlightAllTags": false,
+        "order": [],
+        "points": [],
+        "selections": [
+          {
+            "name": "plate",
+            "kind": "layer",
+            "params": {
+              "layer": 0
+            }
+          },
+          {
+            "name": "gauge",
+            "kind": "position",
+            "params": {
+              "pos": [
+                4,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "cog_line",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                1,
+                1,
+                5
+              ],
+              "from": [
+                1,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "name": "cog_0",
+            "kind": "position",
+            "params": {
+              "pos": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "cog_1",
+            "kind": "position",
+            "params": {
+              "pos": [
+                1,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "cog_2",
+            "kind": "position",
+            "params": {
+              "pos": [
+                2,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "cog_3",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "cog_4",
+            "kind": "position",
+            "params": {
+              "pos": [
+                4,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "side_shafts",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                2,
+                1,
+                1
+              ],
+              "from": [
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        ],
+        "steps": [
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "plate",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "gauge",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 0
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_line",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_1",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_0",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_2",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_3",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "cog_4",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 64
+            }
+          },
+          {
+            "type": "effect.indicateSuccess",
+            "params": {
+              "pos": [
+                4,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "params": {
+              "text": "Cogwheels will relay rotation to other adjacent cogwheels",
+              "pos": {
+                "mode": "SURFACE",
+                "pos": [
+                  0,
+                  1,
+                  2
+                ],
+                "face": "EAST"
+              },
+              "color": "WHITE",
+              "placeNearTarget": false,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 60
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "side_shafts",
+              "direction": "SOUTH"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                1,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                2,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 100,
+            "keyframe": true,
+            "params": {
+              "text": "Neighbouring shafts connected like this will rotate in opposite directions",
+              "pos": {
+                "mode": "SURFACE",
+                "pos": [
+                  1,
+                  1,
+                  2
+                ],
+                "face": "NORTH"
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 70
+          }
+        ]
+      }
+    ]
+  }
+}

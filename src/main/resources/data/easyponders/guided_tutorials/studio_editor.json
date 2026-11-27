@@ -1,0 +1,91 @@
+{
+  "version": 2,
+  "title": "The Easy Ponders editor",
+  "screen": "easyponders:studio/editor",
+  "trigger": "first_open",
+  "revision": 1,
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "The editor",
+      "body": "This is where you build a scene.\n\nA Ponder scene is a list of steps that play one after another: place some blocks, show a line of text, spin a shaft, and so on. The next few tips show what each part of this screen does.",
+      "interaction": "none"
+    },
+    {
+      "id": "viewport",
+      "title": "The stage",
+      "body": "This 3D view shows your scene as players will see it.\n\nDrag to turn the camera and scroll to zoom. Press F to centre the camera again.\n\nKeys 1 to 7 switch tools: View, Pick, Place, Rotate, Debug, Erase and Select. A short line on the stage explains the tool you have picked.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/viewport", "style": "outline"}]
+    },
+    {
+      "id": "groups",
+      "title": "Action categories",
+      "body": "Actions are sorted into groups such as World, Create and Overlay. Click a group to show only its actions, or pick All to see everything.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/groups"}]
+    },
+    {
+      "id": "palette",
+      "title": "Adding steps",
+      "body": "These are the actions you can add to your scene.\n\nClick an action to add it as a new step, or drag it onto the timeline to drop it in a specific spot. Right-click an action to add it to your favourites.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/palette"}]
+    },
+    {
+      "id": "timeline",
+      "title": "The timeline",
+      "body": "Your steps, in the order they play. Click a step to select it, drag it to move it, and right-click it for more options such as duplicate, disable or delete.\n\nPress Space to play or pause the scene. Use New scene here to add another scene to the same item.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/timeline"}]
+    },
+    {
+      "id": "inspector",
+      "title": "Step settings",
+      "body": "When a step is selected, its settings appear here, such as which blocks it changes and how long it lasts.\n\nThe other tabs hold the scene's own settings, the areas you have selected, the code your scene turns into, and any problems that need fixing.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/inspector"}]
+    },
+    {
+      "id": "save",
+      "title": "Save",
+      "body": "Saves your project and reloads Ponder, so your changes show up straight away. No restart needed.\n\nShortcut: Ctrl+S. The editor also saves on its own every 30 seconds.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/save"}]
+    },
+    {
+      "id": "preview",
+      "title": "Preview",
+      "body": "Opens the real Ponder screen so you can watch your scene exactly as players will see it.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/preview"}]
+    },
+    {
+      "id": "history",
+      "title": "Undo and redo",
+      "body": "Made a mistake? Undo it here or with Ctrl+Z. Redo with Ctrl+Shift+Z.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/history"}]
+    },
+    {
+      "id": "more",
+      "title": "More options",
+      "body": "This menu has everything else: export your project as Java or KubeJS, check all projects for problems, change the studio's colours, or go back to your project list.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/more"}]
+    },
+    {
+      "id": "status",
+      "title": "Status bar",
+      "body": "Tells you whether your work is saved, how big the stage is, how many blocks it has, and how many problems the project has.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/status"}]
+    },
+    {
+      "id": "done",
+      "title": "That's the tour",
+      "body": "Two shortcuts worth remembering:\n\nCtrl+K opens a search box for every command in the editor.\nShift+/ (the ? key) shows all keyboard shortcuts.\n\nTo see these tips again, press F8 while the editor is open.",
+      "interaction": "none"
+    }
+  ]
+}

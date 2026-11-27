@@ -1,0 +1,413 @@
+{
+  "id": "encased_fan",
+  "name": "Encased fan",
+  "description": "Create's Encased Fan scene - air flow and redstone reversal.",
+  "iconItem": "create:encased_fan",
+  "schematic": "fan/direction",
+  "project": {
+    "version": 3,
+    "anchorItem": "",
+    "sharedTexts": [],
+    "indexExclusions": [],
+    "tags": [],
+    "macros": [],
+    "scenes": [
+      {
+        "id": "fan_direction",
+        "titleId": "fan_direction",
+        "titleFallback": "Air flow of Encased Fans",
+        "schematic": "",
+        "basePlate": [
+          0,
+          1,
+          5
+        ],
+        "removeShadow": false,
+        "autoFinish": true,
+        "tags": [],
+        "highlightAllTags": false,
+        "order": [],
+        "points": [],
+        "selections": [
+          {
+            "name": "plate",
+            "kind": "layer",
+            "params": {
+              "layer": 0
+            }
+          },
+          {
+            "name": "right_duct",
+            "kind": "compose",
+            "params": {
+              "base": "right_duct_line",
+              "ops": [
+                {
+                  "op": "ADD",
+                  "selection": "right_duct_riser"
+                }
+              ]
+            }
+          },
+          {
+            "name": "right_duct_line",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                3,
+                1,
+                5
+              ],
+              "from": [
+                3,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "name": "right_duct_riser",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "name": "left_duct",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                1,
+                1,
+                5
+              ],
+              "from": [
+                2,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "name": "fan",
+            "kind": "position",
+            "params": {
+              "pos": [
+                1,
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "name": "reverse",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                1,
+                1,
+                4
+              ],
+              "from": [
+                3,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "name": "lever",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                3,
+                1,
+                4
+              ],
+              "from": [
+                3,
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "name": "all",
+            "kind": "everywhere",
+            "params": {}
+          }
+        ],
+        "steps": [
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "plate",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "right_duct",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "left_duct",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "fan",
+              "direction": "SOUTH"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 40
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                1,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "type": "special.createBirb",
+            "params": {
+              "pos": [
+                1.5,
+                1.0,
+                3.5
+              ],
+              "pose": "FLAPPY",
+              "link": "flappy"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 2
+          },
+          {
+            "type": "special.rotateParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "rx": 0,
+              "ry": 235,
+              "rz": 0
+            }
+          },
+          {
+            "type": "special.moveParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "offset": [
+                0,
+                0,
+                -2.5
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 80,
+            "keyframe": true,
+            "params": {
+              "text": "Encased Fans use Rotational Force to create an Air Current",
+              "pos": {
+                "mode": "TOP_OF",
+                "pos": [
+                  1,
+                  1,
+                  4
+                ]
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 90
+          },
+          {
+            "type": "world.toggleRedstone",
+            "params": {
+              "selection": "lever"
+            }
+          },
+          {
+            "type": "effect.indicateRedstone",
+            "params": {
+              "pos": [
+                3,
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "type": "scene.keyframe"
+          },
+          {
+            "type": "world.multiplyKineticSpeed",
+            "params": {
+              "selection": "reverse",
+              "factor": -1
+            }
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                1,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "type": "special.rotateParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "rx": 0,
+              "ry": 430,
+              "rz": 0
+            }
+          },
+          {
+            "type": "special.moveParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "offset": [
+                0,
+                0,
+                2.5
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 31
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "params": {
+              "text": "Strength and Direction of Flow depends on the Rotational Input",
+              "pos": {
+                "mode": "TOP_OF",
+                "pos": [
+                  1,
+                  1,
+                  4
+                ]
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.markFinished"
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 70
+          },
+          {
+            "type": "world.toggleRedstone",
+            "params": {
+              "selection": "lever"
+            }
+          },
+          {
+            "type": "effect.indicateRedstone",
+            "params": {
+              "pos": [
+                3,
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "type": "world.multiplyKineticSpeed",
+            "params": {
+              "selection": "reverse",
+              "factor": -1
+            }
+          },
+          {
+            "type": "world.multiplyKineticSpeed",
+            "params": {
+              "selection": "all",
+              "factor": 4
+            }
+          },
+          {
+            "type": "create.rotationSpeedIndicator",
+            "params": {
+              "pos": [
+                1,
+                1,
+                5
+              ]
+            }
+          },
+          {
+            "type": "special.rotateParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "rx": 0,
+              "ry": 980,
+              "rz": 0
+            }
+          },
+          {
+            "type": "special.moveParrot",
+            "ticks": 30,
+            "params": {
+              "target": "flappy",
+              "offset": [
+                0,
+                0,
+                -20
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

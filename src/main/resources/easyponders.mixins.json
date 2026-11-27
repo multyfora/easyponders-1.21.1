@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.multyfora.easyponders.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CreateSceneBuilderMixin",
+    "GuiGraphicsMixin",
+    "PonderSceneBuilderMixin",
+    "PonderSceneBuildingUtilMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

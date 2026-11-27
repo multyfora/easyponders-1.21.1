@@ -1,0 +1,560 @@
+{
+  "id": "gearbox",
+  "name": "Gearbox",
+  "description": "Create's Gearbox scene - relaying rotation around corners.",
+  "iconItem": "create:gearbox",
+  "schematic": "gearbox",
+  "project": {
+    "version": 3,
+    "anchorItem": "",
+    "sharedTexts": [],
+    "indexExclusions": [],
+    "tags": [],
+    "macros": [],
+    "scenes": [
+      {
+        "id": "gearbox",
+        "titleId": "gearbox",
+        "titleFallback": "Relaying rotational force using Gearboxes",
+        "schematic": "",
+        "basePlate": [
+          1,
+          1,
+          5
+        ],
+        "removeShadow": false,
+        "autoFinish": false,
+        "tags": [],
+        "highlightAllTags": false,
+        "order": [],
+        "points": [],
+        "selections": [
+          {
+            "name": "plate",
+            "kind": "layer",
+            "params": {
+              "layer": 0
+            }
+          },
+          {
+            "name": "upper_structure",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                3,
+                2,
+                5
+              ],
+              "from": [
+                4,
+                1,
+                6
+              ]
+            }
+          },
+          {
+            "name": "large_cog_back",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "name": "large_cog_left",
+            "kind": "position",
+            "params": {
+              "pos": [
+                4,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "left_shaft_out",
+            "kind": "position",
+            "params": {
+              "pos": [
+                5,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "large_cog_right",
+            "kind": "position",
+            "params": {
+              "pos": [
+                2,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "right_shaft_out",
+            "kind": "position",
+            "params": {
+              "pos": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "large_cog_front",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                2
+              ]
+            }
+          },
+          {
+            "name": "front_shaft_out",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          {
+            "name": "large_cogs",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                2,
+                2,
+                4
+              ],
+              "from": [
+                4,
+                2,
+                2
+              ]
+            }
+          },
+          {
+            "name": "gearbox",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "bulky",
+            "kind": "compose",
+            "params": {
+              "base": "large_cogs",
+              "ops": [
+                {
+                  "op": "SUBTRACT",
+                  "selection": "gearbox"
+                }
+              ]
+            }
+          },
+          {
+            "name": "left_arm",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                2,
+                2,
+                3
+              ],
+              "from": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "right_arm",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                5,
+                2,
+                3
+              ],
+              "from": [
+                4,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "name": "back_shaft_out",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                2,
+                5
+              ]
+            }
+          }
+        ],
+        "steps": [
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "plate",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "upper_structure",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "large_cog_back",
+              "direction": "SOUTH"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "large_cog_left",
+              "direction": "WEST"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "left_shaft_out",
+              "direction": "WEST"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "large_cog_right",
+              "direction": "EAST"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "right_shaft_out",
+              "direction": "EAST"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "large_cog_front",
+              "direction": "SOUTH"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "front_shaft_out",
+              "direction": "SOUTH"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 80,
+            "params": {
+              "text": "Jumping between axes of rotation can get bulky quickly",
+              "pos": {
+                "mode": "SURFACE",
+                "pos": [
+                  1,
+                  2,
+                  3
+                ],
+                "face": "WEST"
+              },
+              "color": "RED",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 80
+          },
+          {
+            "type": "world.hideSection",
+            "params": {
+              "selection": "bulky",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                3,
+                2,
+                4
+              ],
+              "block": "create:shaft[axis=z]",
+              "particles": false
+            }
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                3,
+                2,
+                2
+              ],
+              "block": "create:shaft[axis=z]",
+              "particles": false
+            }
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                2,
+                2,
+                3
+              ],
+              "block": "create:shaft[axis=x]",
+              "particles": false
+            }
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                4,
+                2,
+                3
+              ],
+              "block": "create:shaft[axis=x]",
+              "particles": false
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "large_cogs",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 80,
+            "keyframe": true,
+            "params": {
+              "text": "A gearbox is the more compact equivalent of this setup",
+              "pos": {
+                "mode": "TOP_OF",
+                "pos": [
+                  3,
+                  2,
+                  3
+                ]
+              },
+              "color": "GREEN",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 90
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                3,
+                2,
+                1
+              ],
+              "block": "create:cogwheel[axis=z]",
+              "particles": true
+            }
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                1,
+                2,
+                3
+              ],
+              "block": "create:cogwheel[axis=x]",
+              "particles": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                1,
+                2,
+                3
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 15
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "params": {
+              "text": "Shafts around corners rotate in mirrored directions",
+              "pos": [
+                3,
+                2.5,
+                3
+              ],
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 70
+          },
+          {
+            "type": "world.hideSection",
+            "params": {
+              "selection": "left_arm",
+              "direction": "WEST"
+            }
+          },
+          {
+            "type": "world.hideSection",
+            "params": {
+              "selection": "right_arm",
+              "direction": "EAST"
+            }
+          },
+          {
+            "type": "world.setBlock",
+            "params": {
+              "pos": [
+                3,
+                2,
+                5
+              ],
+              "block": "create:cogwheel[axis=z]",
+              "particles": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                3,
+                2,
+                1
+              ]
+            }
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                3,
+                2,
+                5
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 15
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "params": {
+              "text": "Straight connections will be reversed",
+              "pos": {
+                "mode": "CENTER_OF",
+                "pos": [
+                  3,
+                  2,
+                  5
+                ]
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          }
+        ],
+        "offsetY": -1.0
+      }
+    ]
+  }
+}

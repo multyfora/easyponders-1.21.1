@@ -1,0 +1,23 @@
+{
+  "easyponders.configuration.title": "Easy Ponder Studio",
+  "easyponders.configuration.section": "Easy Ponder Studio",
+
+  "easyponders.configuration.studio": "Studio",
+  "easyponders.configuration.studio.defaultBasePlateSize": "Default Base Plate Size",
+  "easyponders.configuration.studio.autoHotReload": "Hot Reload Ponder On Save",
+  "easyponders.configuration.studio.confirmDestructive": "Confirm Before Deleting",
+
+  "easyponders.configuration.capture": "Structure Capture",
+  "easyponders.configuration.capture.maxAxisSize": "Max Capture Size Per Axis",
+
+  "easyponders.configuration.logging": "Logging",
+  "easyponders.configuration.logging.verboseCompiler": "Verbose Schematic Staging",
+
+  "key.categories.easyponders": "Easy Ponder Studio",
+  "key.easyponders.open_editor": "Open Ponder Studio",
+  "easyponders.editor.title": "Easy Ponder Studio",
+
+  "easyponders.ponder.demo.header": "EasyPonders",
+  "easyponders.ponder.demo.text_1": "EasyPonders is ready",
+  "easyponders.ponder.demo.text_2": "Press P to open the studio"
+}

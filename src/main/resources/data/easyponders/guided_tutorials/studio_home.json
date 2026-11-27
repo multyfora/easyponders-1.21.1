@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "title": "Welcome to Easy Ponders",
+  "screen": "easyponders:studio/home",
+  "trigger": "first_open",
+  "revision": 1,
+  "steps": [
+    {
+      "id": "welcome",
+      "title": "Welcome to Easy Ponders",
+      "body": "This studio lets you make your own Ponder scenes, the animated guides you see when you hold W over an item, without writing any code.\n\nThese tips take about a minute. Press Next to continue, or press Esc twice to skip them.",
+      "interaction": "none"
+    },
+    {
+      "id": "new_project",
+      "title": "Start a new project",
+      "body": "Each project belongs to one item, and that item is what players hover over to open your Ponder.\n\nClick New project, pick the item, then choose the size of the floor plate and give the scene a title. You can start from a blank scene or copy one of Create's own scenes as a template.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/new_project"}]
+    },
+    {
+      "id": "import",
+      "title": "Edit an existing Ponder",
+      "body": "Want to change a Ponder that already exists? Import ponder copies the scenes of any item, from Create or any other mod, into a project you can edit.\n\nOnce you save, players see your edited version instead of the original.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/import"}]
+    },
+    {
+      "id": "projects",
+      "title": "Your projects",
+      "body": "Every project you make shows up here as a card. Click a card to open it in the editor.\n\nProjects that have errors are listed first, so you can spot them quickly.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/projects", "style": "outline"}]
+    },
+    {
+      "id": "search",
+      "title": "Find a project",
+      "body": "Once you have a lot of projects, type part of an item's name here to show only the matching cards.",
+      "interaction": "none",
+      "highlights": [{"target": "tutorial/search"}]
+    },
+    {
+      "id": "done",
+      "title": "You're ready",
+      "body": "Your projects are saved as files in config/easyponders/projects/, so you can back them up or share them.\n\nPress P while playing to come back to this screen. To see these tips again, press F8 while the studio is open.",
+      "interaction": "none"
+    }
+  ]
+}

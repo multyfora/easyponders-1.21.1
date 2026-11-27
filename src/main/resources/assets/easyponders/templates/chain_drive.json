@@ -1,0 +1,491 @@
+{
+  "id": "chain_drive",
+  "name": "Chain drive",
+  "description": "Create's Chain Drive scene - relaying rotation in a row.",
+  "iconItem": "create:encased_chain_drive",
+  "schematic": "chain_drive/relay",
+  "project": {
+    "version": 3,
+    "anchorItem": "",
+    "sharedTexts": [],
+    "indexExclusions": [],
+    "tags": [],
+    "macros": [],
+    "scenes": [
+      {
+        "id": "chain_drive",
+        "titleId": "chain_drive",
+        "titleFallback": "Relaying rotational force with Chain Drives",
+        "schematic": "",
+        "basePlate": [
+          0,
+          0,
+          5
+        ],
+        "removeShadow": false,
+        "autoFinish": true,
+        "tags": [],
+        "highlightAllTags": false,
+        "order": [],
+        "points": [],
+        "selections": [
+          {
+            "name": "plate",
+            "kind": "layer",
+            "params": {
+              "layer": 0
+            }
+          },
+          {
+            "name": "gauge",
+            "kind": "position",
+            "params": {
+              "pos": [
+                0,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "name": "drive_line",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                4,
+                1,
+                2
+              ],
+              "from": [
+                5,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "chain_0",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "chain_1",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "name": "chain_2",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "name": "chain_3",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "name": "chain_4",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                4
+              ]
+            }
+          },
+          {
+            "name": "gauge_end_2",
+            "kind": "position",
+            "params": {
+              "pos": [
+                2,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "name": "gauge_end_1",
+            "kind": "position",
+            "params": {
+              "pos": [
+                1,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "name": "shafts",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                2,
+                1,
+                1
+              ],
+              "from": [
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "name": "vertical_shaft",
+            "kind": "fromTo",
+            "params": {
+              "to": [
+                3,
+                3,
+                0
+              ],
+              "from": [
+                3,
+                2,
+                0
+              ]
+            }
+          }
+        ],
+        "steps": [
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "plate",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "gauge",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 0
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "drive_line",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "chain_0",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "chain_1",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "chain_3",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "chain_2",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "chain_4",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "gauge_end_2",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "gauge_end_1",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 64
+            }
+          },
+          {
+            "type": "effect.indicateSuccess",
+            "params": {
+              "pos": [
+                0,
+                1,
+                3
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "keyframe": true,
+            "params": {
+              "text": "Chain Drives relay rotation to each other in a row",
+              "pos": {
+                "mode": "SURFACE",
+                "pos": [
+                  3,
+                  1,
+                  4
+                ],
+                "face": "WEST"
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 60
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shafts",
+              "direction": "EAST"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                2,
+                1,
+                0
+              ]
+            }
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                2,
+                1,
+                1
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "keyframe": true,
+            "params": {
+              "text": "All shafts connected like this will rotate in the same direction",
+              "pos": {
+                "mode": "SURFACE",
+                "pos": [
+                  2,
+                  1,
+                  1
+                ],
+                "face": "WEST"
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 50
+          },
+          {
+            "type": "world.hideSection",
+            "params": {
+              "selection": "shafts",
+              "direction": "WEST"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 25
+          },
+          {
+            "type": "scene.keyframe"
+          },
+          {
+            "type": "overlay.controls",
+            "ticks": 30,
+            "params": {
+              "pos": [
+                3.5,
+                2.0,
+                0.5
+              ],
+              "pointing": "DOWN",
+              "click": "RIGHT",
+              "item": "create:wrench",
+              "modifier": "NONE"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 7
+          },
+          {
+            "type": "world.modifyBlock",
+            "params": {
+              "pos": [
+                3,
+                1,
+                0
+              ],
+              "op": "SET_PROPERTY",
+              "property": "axis",
+              "value": "y",
+              "particles": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 40
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "vertical_shaft",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "create.rotationDirectionIndicator",
+            "params": {
+              "pos": [
+                3,
+                3,
+                0
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 60,
+            "params": {
+              "text": "Any part of the row can be rotated by 90 degrees",
+              "pos": {
+                "mode": "CENTER_OF",
+                "pos": [
+                  3,
+                  2,
+                  0
+                ]
+              },
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.markFinished"
+          }
+        ]
+      }
+    ]
+  }
+}

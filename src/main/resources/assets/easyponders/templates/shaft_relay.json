@@ -1,0 +1,240 @@
+{
+  "id": "shaft_relay",
+  "name": "Shaft relay",
+  "description": "Create's Shaft scene - rotation relays in a straight line.",
+  "iconItem": "create:shaft",
+  "schematic": "shaft/relay",
+  "project": {
+    "version": 3,
+    "anchorItem": "",
+    "sharedTexts": [],
+    "indexExclusions": [],
+    "tags": [],
+    "macros": [],
+    "scenes": [
+      {
+        "id": "shaft",
+        "titleId": "shaft",
+        "titleFallback": "Relaying rotational force using Shafts",
+        "schematic": "",
+        "basePlate": [
+          0,
+          0,
+          5
+        ],
+        "removeShadow": false,
+        "autoFinish": true,
+        "tags": [],
+        "highlightAllTags": false,
+        "order": [],
+        "points": [],
+        "selections": [
+          {
+            "name": "plate",
+            "kind": "layer",
+            "params": {
+              "layer": 0
+            }
+          },
+          {
+            "name": "gauge",
+            "kind": "position",
+            "params": {
+              "pos": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "shaft_5",
+            "kind": "position",
+            "params": {
+              "pos": [
+                5,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "shaft_4",
+            "kind": "position",
+            "params": {
+              "pos": [
+                4,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "shaft_3",
+            "kind": "position",
+            "params": {
+              "pos": [
+                3,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "shaft_2",
+            "kind": "position",
+            "params": {
+              "pos": [
+                2,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "name": "shaft_1",
+            "kind": "position",
+            "params": {
+              "pos": [
+                1,
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "steps": [
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "plate",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "gauge",
+              "direction": "UP"
+            }
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 0
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shaft_5",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shaft_4",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shaft_3",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.rotateCameraY",
+            "params": {
+              "degrees": 70
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shaft_2",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 5
+          },
+          {
+            "type": "world.showSection",
+            "params": {
+              "selection": "shaft_1",
+              "direction": "DOWN"
+            }
+          },
+          {
+            "type": "world.setKineticSpeed",
+            "params": {
+              "selection": "gauge",
+              "rpm": 64
+            }
+          },
+          {
+            "type": "effect.indicateSuccess",
+            "params": {
+              "pos": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 10
+          },
+          {
+            "type": "overlay.text",
+            "ticks": 1000,
+            "params": {
+              "text": "Shafts will relay rotation in a straight line.",
+              "pos": [
+                3,
+                1.5,
+                2.5
+              ],
+              "color": "WHITE",
+              "placeNearTarget": true,
+              "anchored": true
+            }
+          },
+          {
+            "type": "scene.idle",
+            "ticks": 20
+          },
+          {
+            "type": "scene.markFinished"
+          }
+        ]
+      }
+    ]
+  }
+}
