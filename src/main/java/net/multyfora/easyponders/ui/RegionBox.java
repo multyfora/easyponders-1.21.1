@@ -98,7 +98,7 @@ public record RegionBox(BlockPos min, BlockPos max) {
             if (min.getY() == max.getY()) {
                 return "layer " + min.getY() + " · full width and depth";
             }
-            return "layers " + min.getY() + "–" + max.getY() + " · full width and depth";
+            return "layers " + min.getY() + "-" + max.getY() + " · full width and depth";
         }
         if (openX()) {
             return "layer " + min.getY() + " · full width";

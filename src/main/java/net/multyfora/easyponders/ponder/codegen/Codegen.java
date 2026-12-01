@@ -24,7 +24,8 @@ final class Codegen {
             "throw", "throws", "transient", "try", "void", "volatile", "while", "true", "false",
             "null", "var", "record", "yield", "sealed", "permits", "_",
             "scene", "util", "event", "Ponder", "Java", "helper", "tag",
-            "create", "BlockPos", "CreateSceneBuilder");
+            "create", "BlockPos", "CreateSceneBuilder", "AABB", "Facing", "PonderPalette", "Item", "Text",
+            "BlockEntity", "ArmPhase", "SignalState", "DyeColor", "AllIcons", "RotateSceneInstruction");
 
     private Codegen() {
     }

@@ -1535,13 +1535,13 @@ public final class JavaEmitter {
         return Codegen.itemStackJava(step.stringParam("item", ""));
     }
 
-    private static String armPhase(Step step) {
+    static String armPhase(Step step) {
         String raw = step.stringParam("phase", "SEARCH_INPUTS").trim()
                 .toUpperCase(java.util.Locale.ROOT);
         return InstructionRegistry.ARM_PHASES.contains(raw) ? raw : "SEARCH_INPUTS";
     }
 
-    private static String signalState(Step step) {
+    static String signalState(Step step) {
         String raw = step.stringParam("state", "GREEN").trim().toUpperCase(java.util.Locale.ROOT);
         return InstructionRegistry.SIGNAL_STATES.contains(raw) ? raw : "GREEN";
     }

@@ -65,6 +65,15 @@ public final class KubeJSemitter {
             emitScene(project, scene, sceneIds, body);
         }
         body.append("});\n");
+        StringBuilder classes = new StringBuilder();
+        for (String[] entry : JS_CLASSES) {
+            if (body.indexOf(entry[0] + ".") >= 0 || body.indexOf("new " + entry[0] + "(") >= 0
+                    || body.indexOf(", " + entry[0] + ", ") >= 0) {
+                classes.append("  const ").append(entry[0]).append(" = Java.loadClass(\"")
+                        .append(entry[1]).append("\");\n");
+            }
+        }
+        body.insert(body.indexOf("\n") + 1, classes);
         if (usesCreate(body, 0)) {
             body.insert(body.indexOf("\n") + 1, "  const CreateSceneBuilder = Java.loadClass("
                     + "\"com.simibubi.create.foundation.ponder.CreateSceneBuilder\");\n");
@@ -124,9 +133,65 @@ public final class KubeJSemitter {
 
     private static final String CREATE_LOCAL = "create.world";
     private static final String CREATE_EFFECTS = "create.effects";
+    private static final String CREATE_SPECIAL = "create.special";
+
+    private static final String[][] JS_CLASSES = {
+            {"RotateSceneInstruction", "net.createmod.ponder.foundation.instruction.RotateSceneInstruction"},
+            {"BlockEntity", "net.minecraft.world.level.block.entity.BlockEntity"},
+            {"ArmPhase", "com.simibubi.create.content.kinetics.mechanicalArm.ArmBlockEntity$Phase"},
+            {"SignalState", "com.simibubi.create.content.trains.signal.SignalBlockEntity$SignalState"},
+            {"DyeColor", "net.minecraft.world.item.DyeColor"},
+            {"AllIcons", "com.simibubi.create.foundation.gui.AllIcons"},
+    };
+
+    private static final java.util.Set<String> LINK_PRODUCERS = java.util.Set.of(
+            InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION,
+            InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION_IMMEDIATELY,
+            InstructionRegistry.WORLD_MAKE_SECTION_INDEPENDENT,
+            InstructionRegistry.WORLD_CREATE_ITEM_ENTITY,
+            InstructionRegistry.CREATE_CREATE_ITEM_ON_BELT,
+            InstructionRegistry.CREATE_BIRB_ON_TURNTABLE,
+            InstructionRegistry.CREATE_BIRB_ON_SPINNY_SHAFT);
 
     private static boolean usesCreate(StringBuilder out, int from) {
-        return out.indexOf(CREATE_LOCAL, from) >= 0 || out.indexOf(CREATE_EFFECTS, from) >= 0;
+        return out.indexOf(CREATE_LOCAL, from) >= 0 || out.indexOf(CREATE_EFFECTS, from) >= 0
+                || out.indexOf(CREATE_SPECIAL, from) >= 0;
+    }
+
+    private static String linkRef(ProjectModel.SceneDef scene, Step step) {
+        String name = net.multyfora.easyponders.ponder.ElementLinks.consumed(step);
+        if (name == null || scene == null || scene.steps == null) {
+            return null;
+        }
+        for (Step candidate : scene.steps) {
+            if (candidate == step) {
+                return null;
+            }
+            if (candidate.enabled && LINK_PRODUCERS.contains(candidate.type)
+                    && name.equals(net.multyfora.easyponders.ponder.ElementLinks.produced(candidate))) {
+                return Codegen.linkLocals(scene).get(name);
+            }
+        }
+        return null;
+    }
+
+    private static String missingLink(String call) {
+        return "// " + call + ": the target link is missing or was not exported.\n";
+    }
+
+    private static String declare(ProjectModel.SceneDef scene, Step step) {
+        String local = Codegen.linkLocal(scene, step);
+        return local == null ? "" : "const " + local + " = ";
+    }
+
+    private static String itemJs(String raw) {
+        if (net.multyfora.easyponders.ponder.ItemStacks.isSnbt(raw)) {
+            return "Item.of(" + Codegen.jsString(raw.trim()) + ")";
+        }
+        String id = net.multyfora.easyponders.ponder.ItemStacks.id(raw);
+        int count = net.multyfora.easyponders.ponder.ItemStacks.count(raw);
+        return "Item.of(" + Codegen.jsString(id.contains(":") ? id : "minecraft:" + id)
+                + (count > 1 ? ", " + count : "") + ")";
     }
 
     private static String blockPos(int[] pos) {
@@ -181,11 +246,10 @@ public final class KubeJSemitter {
                 out.append(indent).append("scene.setNextUpEnabled(")
                         .append(step.boolParam("enabled", true)).append(");\n");
             case InstructionRegistry.SCENE_ROTATE_CAMERA -> {
-                out.append(indent).append("// scene.addInstruction(new RotateSceneInstruction(")
+                out.append(indent).append("scene.addInstruction(new RotateSceneInstruction(")
                         .append(Codegen.num(step.doubleParam("x", 0.0))).append(", ")
                         .append(Codegen.num(step.doubleParam("y", 0.0))).append(", ")
-                        .append(step.boolParam("relative", true)).append(")) - the addon exposes no")
-                        .append(" camera-rotation binding; export Java to keep it.\n");
+                        .append(step.boolParam("relative", true)).append("));\n");
             }
             case InstructionRegistry.WORLD_SHOW_SECTION,
                  InstructionRegistry.WORLD_HIDE_SECTION -> {
@@ -193,20 +257,56 @@ public final class KubeJSemitter {
                 out.append(indent).append("scene.world.").append(call).append("(")
                         .append(selRef(scene, step)).append(", Facing.").append(Codegen.direction(step)).append(");\n");
             }
-            case InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION -> {
-                out.append(indent).append("// Independent section: keep the returned link to move/rotate it later:\n");
-                out.append(indent).append("//   const link = scene.world.showIndependentSection(...)\n");
-                out.append(indent).append("scene.world.showIndependentSection(")
-                        .append(selRef(scene, step)).append(", Facing.").append(Codegen.direction(step)).append(");\n");
+            case InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION -> out.append(indent)
+                    .append(declare(scene, step)).append("scene.world.showIndependentSection(")
+                    .append(selRef(scene, step)).append(", Facing.").append(Codegen.direction(step)).append(");\n");
+            case InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION_IMMEDIATELY,
+                 InstructionRegistry.WORLD_MAKE_SECTION_INDEPENDENT -> {
+                String call = step.type.equals(InstructionRegistry.WORLD_MAKE_SECTION_INDEPENDENT)
+                        ? "makeSectionIndependent" : "showIndependentSectionImmediately";
+                out.append(indent).append(declare(scene, step)).append("scene.world.").append(call).append("(")
+                        .append(selRef(scene, step)).append(");\n");
             }
             case InstructionRegistry.WORLD_HIDE_INDEPENDENT_SECTION,
                  InstructionRegistry.WORLD_MOVE_SECTION,
                  InstructionRegistry.WORLD_ROTATE_SECTION,
-                 InstructionRegistry.WORLD_CONFIGURE_CENTER_OF_ROTATION -> {
-                out.append(indent).append("// ").append(step.type)
-                        .append(" target='").append(Codegen.comment(step.stringParam("target", "")))
-                        .append("' - the PonderJS addon does not expose ElementLink handles; "
-                                + "export Java to keep this step.\n");
+                 InstructionRegistry.WORLD_CONFIGURE_CENTER_OF_ROTATION,
+                 InstructionRegistry.WORLD_CONFIGURE_STABILIZATION,
+                 InstructionRegistry.WORLD_SHOW_SECTION_AND_MERGE,
+                 InstructionRegistry.WORLD_GLUE_BLOCK_ONTO -> {
+                String call = switch (step.type) {
+                    case InstructionRegistry.WORLD_HIDE_INDEPENDENT_SECTION -> "hideIndependentSection";
+                    case InstructionRegistry.WORLD_MOVE_SECTION -> "moveSection";
+                    case InstructionRegistry.WORLD_ROTATE_SECTION -> "rotateSection";
+                    case InstructionRegistry.WORLD_CONFIGURE_CENTER_OF_ROTATION -> "configureCenterOfRotation";
+                    case InstructionRegistry.WORLD_CONFIGURE_STABILIZATION -> "configureStabilization";
+                    case InstructionRegistry.WORLD_SHOW_SECTION_AND_MERGE -> "showSectionAndMerge";
+                    default -> "glueBlockOnto";
+                };
+                String local = linkRef(scene, step);
+                if (local == null) {
+                    out.append(indent).append(missingLink(call));
+                    break;
+                }
+                int ticks = net.multyfora.easyponders.ponder.TimelineClock.animationTicks(step);
+                String args = switch (step.type) {
+                    case InstructionRegistry.WORLD_HIDE_INDEPENDENT_SECTION ->
+                        local + ", Facing." + Codegen.direction(step);
+                    case InstructionRegistry.WORLD_MOVE_SECTION -> local + ", "
+                            + Codegen.vec3Js(step.doubleArrayParam("offset", new double[]{0, 1, 0})) + ", " + ticks;
+                    case InstructionRegistry.WORLD_ROTATE_SECTION -> local + ", "
+                            + Codegen.num(step.doubleParam("rx", 0.0)) + ", "
+                            + Codegen.num(step.doubleParam("ry", 90.0)) + ", "
+                            + Codegen.num(step.doubleParam("rz", 0.0)) + ", " + ticks;
+                    case InstructionRegistry.WORLD_CONFIGURE_CENTER_OF_ROTATION,
+                         InstructionRegistry.WORLD_CONFIGURE_STABILIZATION -> local + ", "
+                            + Codegen.vec3Js(step.doubleArrayParam("anchor", new double[]{2.5, 1.5, 2.5}));
+                    case InstructionRegistry.WORLD_SHOW_SECTION_AND_MERGE -> selRef(scene, step)
+                            + ", Facing." + Codegen.direction(step) + ", " + local;
+                    default -> blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))
+                            + ", Facing." + Codegen.direction(step) + ", " + local;
+                };
+                out.append(indent).append("scene.world.").append(call).append("(").append(args).append(");\n");
             }
             case InstructionRegistry.WORLD_SET_BLOCK -> {
                 int[] pos = step.intArrayParam("pos", new int[]{0, 1, 0});
@@ -233,7 +333,8 @@ public final class KubeJSemitter {
                     .append("// ").append(step.type)
                     .append(" needs a property/lambda the addon does not bind; export Java to keep this step.\n");
             case InstructionRegistry.WORLD_BREAK_PROGRESS -> out.append(indent)
-                    .append("// world.breakProgress needs a BlockPos; export Java to keep this step.\n");
+                    .append("scene.world.incrementBlockBreakingProgress(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(");\n");
             case InstructionRegistry.WORLD_MODIFY_BE_NBT -> {
                 out.append(indent).append("// PonderJS's modifyBlockEntityNBT takes a callback. Export Java for a\n");
                 out.append(indent).append("// typed copy, or hand-write, e.g.:\n");
@@ -343,24 +444,33 @@ public final class KubeJSemitter {
                 double[] from = step.doubleArrayParam("from", new double[]{0.5, 1.5, 0.5});
                 double[] to = step.doubleArrayParam("to", new double[]{2.5, 1.5, 2.5});
                 int ticks = step.ticks > 0 ? step.ticks : 60;
-                if (step.boolParam("big", false)) {
-                    out.append(indent).append("// showBigLine has no script binding; ")
-                            .append("drawing a normal line instead.\n");
-                }
-                out.append(indent).append("scene.overlay.showLine(PonderPalette.").append(Codegen.palette(step))
+                String call = step.boolParam("big", false) ? "showBigLine" : "showLine";
+                out.append(indent).append("scene.overlay.").append(call).append("(PonderPalette.")
+                        .append(Codegen.palette(step))
                         .append(", ").append(Codegen.vec3Js(from)).append(", ").append(Codegen.vec3Js(to))
                         .append(", ").append(ticks).append(");\n");
             }
             case InstructionRegistry.OVERLAY_CHASE_BOX -> {
-                out.append(indent).append("// chaseBoundingBoxOutline needs an AABB, which a script cannot build; ")
-                        .append("export Java to keep this step.\n");
+                double[] from = step.doubleArrayParam("from", new double[]{0.0, 0.0, 0.0});
+                double[] to = step.doubleArrayParam("to", new double[]{1.0, 1.0, 1.0});
+                int ticks = step.ticks > 0 ? step.ticks : 60;
+                out.append(indent).append("scene.overlay.chaseBoundingBoxOutline(PonderPalette.")
+                        .append(Codegen.palette(step)).append(", ")
+                        .append(Codegen.jsString(step.stringParam("slot", "box"))).append(", AABB.of(")
+                        .append(Codegen.num(from[0])).append(", ").append(Codegen.num(from[1])).append(", ")
+                        .append(Codegen.num(from[2])).append(", ").append(Codegen.num(to[0])).append(", ")
+                        .append(Codegen.num(to[1])).append(", ").append(Codegen.num(to[2])).append("), ")
+                        .append(ticks).append(");\n");
             }
             case InstructionRegistry.OVERLAY_SCROLL_INPUT -> {
                 double[] pos = step.doubleArrayParam("pos", new double[]{2.5, 1.5, 2.5});
                 int ticks = step.ticks > 0 ? step.ticks : 60;
                 if (step.boolParam("centered", false)) {
-                    out.append(indent).append("// showCenteredScrollInput needs a BlockPos; ")
-                            .append("export Java to keep this step.\n");
+                    out.append(indent).append("scene.overlay.showCenteredScrollInput(")
+                            .append(blockPos(new int[]{(int) Math.floor(pos[0]), (int) Math.floor(pos[1]),
+                                    (int) Math.floor(pos[2])}))
+                            .append(", Facing.").append(Codegen.direction(step))
+                            .append(", ").append(ticks).append(");\n");
                 } else {
                     out.append(indent).append("scene.overlay.showScrollInput(")
                             .append(Codegen.vec3Js(pos)).append(", Facing.").append(Codegen.direction(step))
@@ -368,7 +478,9 @@ public final class KubeJSemitter {
                 }
             }
             case InstructionRegistry.OVERLAY_REPEATER_INPUT -> out.append(indent)
-                    .append("// showRepeaterScrollInput needs a BlockPos; export Java to keep this step.\n");
+                    .append("scene.overlay.showRepeaterScrollInput(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
+                    .append(step.ticks > 0 ? step.ticks : 60).append(");\n");
             case InstructionRegistry.OVERLAY_FILTER_SLOT -> {
                 double[] pos = step.doubleArrayParam("pos", new double[]{2.5, 1.5, 2.5});
                 int ticks = step.ticks > 0 ? step.ticks : 60;
@@ -377,10 +489,9 @@ public final class KubeJSemitter {
                     out.append(indent).append("scene.overlay.showFilterSlotInput(")
                             .append(Codegen.vec3Js(pos)).append(", ").append(ticks).append(");\n");
                 } else {
-                    out.append(indent).append("// showFilterSlotInput with a side needs a Direction; ")
-                            .append("export Java to keep the side.\n");
                     out.append(indent).append("scene.overlay.showFilterSlotInput(")
-                            .append(Codegen.vec3Js(pos)).append(", ").append(ticks).append(");\n");
+                            .append(Codegen.vec3Js(pos)).append(", Facing.").append(side)
+                            .append(", ").append(ticks).append(");\n");
                 }
             }
             case InstructionRegistry.OVERLAY_CONTROLS -> {
@@ -397,11 +508,7 @@ public final class KubeJSemitter {
                 }
                 String item = step.stringParam("item", "").trim();
                 if (!item.isEmpty()) {
-                    String id = net.multyfora.easyponders.ponder.ItemStacks.id(item);
-                    int count = net.multyfora.easyponders.ponder.ItemStacks.count(item);
-                    out.append(indent).append("  .withItem(Item.of(")
-                            .append(Codegen.jsString(id.contains(":") ? id : "minecraft:" + id))
-                            .append(count > 1 ? ", " + count : "").append("))\n");
+                    out.append(indent).append("  .withItem(").append(itemJs(item)).append(")\n");
                 }
                 switch (step.stringParam("modifier", "NONE").trim().toUpperCase(java.util.Locale.ROOT)) {
                     case "SNEAK" -> out.append(indent).append("  .whileSneaking()\n");
@@ -410,29 +517,26 @@ public final class KubeJSemitter {
                     }
                 }
                 String icon = step.stringParam("icon", "").trim();
-                if (!icon.isEmpty()) {
+                if (icon.matches("I_[A-Z0-9_]+")) {
+                    out.append(indent).append("  .showing(AllIcons.").append(icon).append(")\n");
+                } else if (!icon.isEmpty()) {
                     out.append(indent).append("  // icon '").append(Codegen.comment(icon))
-                            .append("': pass the ScreenElement via .showing(...) if the binding is available\n");
+                            .append("' is not an AllIcons constant; dropped\n");
                 }
                 out.append(indent).append("  ;\n");
             }
             case InstructionRegistry.EFFECT_PARTICLES -> {
                 double[] pos = step.doubleArrayParam("pos", new double[]{2.5, 1.5, 2.5});
                 double[] motion = step.doubleArrayParam("motion", new double[]{0.0, 0.1, 0.0});
-                if (step.stringParam("emitter", "SIMPLE").equalsIgnoreCase("WITHIN_BLOCK_SPACE")) {
-                    out.append(indent).append("// particleEmitterWithinBlockSpace has no script binding; ")
-                            .append("a simple emitter is not equivalent. Export Java to keep it.\n");
-                }
-                out.append(indent).append("// effect.particles: PonderJS exposes scene.getParticles() with\n");
-                out.append(indent).append("// simple(int, ParticleType, Vec3), plus dust(...)/item(...)/block(...).\n");
-                out.append(indent).append("// A plain type needs a Java.load(); export Java for an exact copy, or:\n");
-                out.append(indent).append("//   scene.getParticles().simple(\n");
-                out.append(indent).append("//     20, Java.load('net.minecraft.core.particles.ParticleTypes').")
-                        .append(particleConstant(step)).append(",\n");
-                out.append(indent).append("//     ").append(Codegen.vec3Js(pos)).append(")\n");
-                out.append(indent).append("//     .density(").append(Codegen.num(step.doubleParam("count", 1.0))).append(");\n");
-                out.append(indent).append("//   // motion ").append(Codegen.vec3Js(motion)).append(" via .friction/.gravity\n");
-                out.append(indent).append("//   scene.idle(").append(Math.max(1, step.intParam("cycles", 1)) * 20).append(");\n");
+                String emitter = step.stringParam("emitter", "SIMPLE").equalsIgnoreCase("WITHIN_BLOCK_SPACE")
+                        ? "particleEmitterWithinBlockSpace" : "simpleParticleEmitter";
+                out.append(indent).append("scene.effects.emitParticles(").append(Codegen.vec3Js(pos)).append(",\n");
+                out.append(indent).append("    scene.effects.").append(emitter).append("(")
+                        .append(Codegen.jsString(net.multyfora.easyponders.ponder.Particles.normalize(
+                                Codegen.particleId(step))))
+                        .append(", ").append(Codegen.vec3Js(motion)).append("),\n");
+                out.append(indent).append("    ").append(Codegen.num(step.doubleParam("count", 1.0))).append(", ")
+                        .append(Math.max(1, step.intParam("cycles", 1))).append(");\n");
             }
             case InstructionRegistry.EFFECT_INDICATE_REDSTONE,
                  InstructionRegistry.EFFECT_INDICATE_SUCCESS,
@@ -452,52 +556,136 @@ public final class KubeJSemitter {
                     .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
                     .append(StoryboardCompiler.intColor(step, "color", 0xFF0000)).append(", ")
                     .append(step.intParam("amount", 10)).append(");\n");
-            case InstructionRegistry.WORLD_CREATE_ITEM_ENTITY,
-                 InstructionRegistry.WORLD_CREATE_ENTITY,
+            case InstructionRegistry.WORLD_CREATE_ITEM_ENTITY -> out.append(indent)
+                    .append(declare(scene, step)).append("scene.world.createItemEntity(")
+                    .append(Codegen.vec3Js(step.doubleArrayParam("pos", new double[]{2.5, 1.5, 2.5}))).append(", ")
+                    .append(Codegen.vec3Js(step.doubleArrayParam("motion", new double[]{0, 0, 0}))).append(", ")
+                    .append(itemJs(step.stringParam("item", ""))).append(");\n");
+            case InstructionRegistry.SPECIAL_MOVE_POI -> out.append(indent)
+                    .append("scene.special.movePointOfInterest(")
+                    .append(Codegen.vec3Js(step.doubleArrayParam("pos", new double[]{2.5, 1.5, 2.5})))
+                    .append(");\n");
+            case InstructionRegistry.SPECIAL_MOVE_PARROT,
+                 InstructionRegistry.SPECIAL_ROTATE_PARROT,
+                 InstructionRegistry.SPECIAL_HIDE_ELEMENT -> {
+                String call = switch (step.type) {
+                    case InstructionRegistry.SPECIAL_MOVE_PARROT -> "moveParrot";
+                    case InstructionRegistry.SPECIAL_ROTATE_PARROT -> "rotateParrot";
+                    default -> "hideElement";
+                };
+                String local = linkRef(scene, step);
+                if (local == null) {
+                    out.append(indent).append(missingLink(call));
+                    break;
+                }
+                int ticks = net.multyfora.easyponders.ponder.TimelineClock.animationTicks(step);
+                String args = switch (step.type) {
+                    case InstructionRegistry.SPECIAL_MOVE_PARROT -> local + ", "
+                            + Codegen.vec3Js(step.doubleArrayParam("offset", new double[]{0, 1, 0})) + ", " + ticks;
+                    case InstructionRegistry.SPECIAL_ROTATE_PARROT -> local + ", "
+                            + Codegen.num(step.doubleParam("rx", 0.0)) + ", "
+                            + Codegen.num(step.doubleParam("ry", 90.0)) + ", "
+                            + Codegen.num(step.doubleParam("rz", 0.0)) + ", " + ticks;
+                    default -> local + ", Facing." + Codegen.direction(step);
+                };
+                out.append(indent).append("scene.special.").append(call).append("(").append(args).append(");\n");
+            }
+            case InstructionRegistry.WORLD_CREATE_ENTITY,
                  InstructionRegistry.WORLD_MODIFY_ENTITY,
                  InstructionRegistry.WORLD_MODIFY_ENTITIES,
                  InstructionRegistry.WORLD_MODIFY_ENTITIES_INSIDE,
                  InstructionRegistry.SPECIAL_CREATE_BIRB,
                  InstructionRegistry.SPECIAL_CHANGE_BIRB_POSE,
-                 InstructionRegistry.SPECIAL_MOVE_PARROT,
-                 InstructionRegistry.SPECIAL_ROTATE_PARROT,
-                 InstructionRegistry.SPECIAL_MOVE_POI,
                  InstructionRegistry.SPECIAL_CREATE_CART,
                  InstructionRegistry.SPECIAL_ROTATE_CART,
-                 InstructionRegistry.SPECIAL_MOVE_CART,
-                 InstructionRegistry.SPECIAL_HIDE_ELEMENT -> out.append(indent)
+                 InstructionRegistry.SPECIAL_MOVE_CART -> out.append(indent)
                     .append("// ").append(step.type)
-                    .append(" - the addon does not expose element links or entity factories; ")
-                    .append("export Java to keep this step.\n");
-            case InstructionRegistry.WORLD_SHOW_INDEPENDENT_SECTION_IMMEDIATELY,
-                 InstructionRegistry.WORLD_MAKE_SECTION_INDEPENDENT,
-                 InstructionRegistry.WORLD_SHOW_SECTION_AND_MERGE,
-                 InstructionRegistry.WORLD_GLUE_BLOCK_ONTO,
-                 InstructionRegistry.WORLD_CONFIGURE_STABILIZATION -> out.append(indent)
-                    .append("// ").append(step.type)
-                    .append(" needs an ElementLink handle the addon does not expose; ")
+                    .append(" needs an entity factory or lambda with no script form; ")
                     .append("export Java to keep this step.\n");
             case InstructionRegistry.WORLD_RESTORE_BLOCKS -> out.append(indent)
                     .append("scene.world.restoreBlocks(").append(selRef(scene, step)).append(");\n");
             case InstructionRegistry.CREATE_CREATE_ITEM_ON_BELT,
-                 InstructionRegistry.CREATE_CREATE_ITEM_ON_BELT_LIKE,
-                 InstructionRegistry.CREATE_STALL_BELT_ITEM,
+                 InstructionRegistry.CREATE_CREATE_ITEM_ON_BELT_LIKE -> out.append(indent)
+                    .append(step.type.equals(InstructionRegistry.CREATE_CREATE_ITEM_ON_BELT)
+                            ? declare(scene, step) + CREATE_LOCAL + ".createItemOnBelt("
+                            : CREATE_LOCAL + ".createItemOnBeltLike(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", Facing.")
+                    .append(Codegen.direction(step)).append(", ")
+                    .append(itemJs(step.stringParam("item", ""))).append(");\n");
+            case InstructionRegistry.CREATE_STALL_BELT_ITEM,
                  InstructionRegistry.CREATE_CHANGE_BELT_ITEM,
-                 InstructionRegistry.CREATE_SET_FILTER_DATA,
-                 InstructionRegistry.CREATE_INSTRUCT_ARM,
-                 InstructionRegistry.CREATE_SET_CRAFTING_RESULT,
-                 InstructionRegistry.CREATE_ANIMATE_TRAIN_STATION,
-                 InstructionRegistry.CREATE_CHANGE_SIGNAL_STATE,
-                 InstructionRegistry.CREATE_CONDUCTOR_BLAZE,
-                 InstructionRegistry.CREATE_SET_DISPLAY_BOARD_TEXT,
-                 InstructionRegistry.CREATE_DYE_DISPLAY_BOARD,
-                 InstructionRegistry.CREATE_FLASH_DISPLAY_LINK,
-                 InstructionRegistry.CREATE_BIRB_ON_TURNTABLE,
-                 InstructionRegistry.CREATE_BIRB_ON_SPINNY_SHAFT,
-                 InstructionRegistry.CREATE_CONDUCTOR_BIRB,
-                 InstructionRegistry.CREATE_SUPER_GLUE -> out.append(indent)
-                    .append("// ").append(step.type)
-                    .append(" is a Create helper with no PonderJS binding; export Java to keep this step.\n");
+                 InstructionRegistry.CREATE_CONDUCTOR_BIRB -> {
+                String call = switch (step.type) {
+                    case InstructionRegistry.CREATE_STALL_BELT_ITEM -> CREATE_LOCAL + ".stallBeltItem";
+                    case InstructionRegistry.CREATE_CHANGE_BELT_ITEM -> CREATE_LOCAL + ".changeBeltItemTo";
+                    default -> CREATE_SPECIAL + ".conductorBirb";
+                };
+                String local = linkRef(scene, step);
+                if (local == null) {
+                    out.append(indent).append(missingLink(call.substring(call.lastIndexOf('.') + 1)));
+                    break;
+                }
+                String arg = switch (step.type) {
+                    case InstructionRegistry.CREATE_STALL_BELT_ITEM -> String.valueOf(step.boolParam("stalled", true));
+                    case InstructionRegistry.CREATE_CHANGE_BELT_ITEM -> itemJs(step.stringParam("item", ""));
+                    default -> String.valueOf(step.boolParam("conductor", true));
+                };
+                out.append(indent).append(call).append("(").append(local).append(", ").append(arg).append(");\n");
+            }
+            case InstructionRegistry.CREATE_SET_FILTER_DATA -> {
+                int[] pos = step.intArrayParam("pos", new int[]{0, 1, 0});
+                out.append(indent).append(CREATE_LOCAL).append(".setFilterData(util.select.position(")
+                        .append(pos[0]).append(", ").append(pos[1]).append(", ").append(pos[2])
+                        .append("), BlockEntity, ").append(itemJs(step.stringParam("item", ""))).append(");\n");
+            }
+            case InstructionRegistry.CREATE_INSTRUCT_ARM -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".instructArm(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ArmPhase.")
+                    .append(JavaEmitter.armPhase(step)).append(", ")
+                    .append(itemJs(step.stringParam("item", ""))).append(", ")
+                    .append(step.intParam("targetPoint", 0)).append(");\n");
+            case InstructionRegistry.CREATE_SET_CRAFTING_RESULT -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".setCraftingResult(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
+                    .append(itemJs(step.stringParam("item", ""))).append(");\n");
+            case InstructionRegistry.CREATE_ANIMATE_TRAIN_STATION,
+                 InstructionRegistry.CREATE_CONDUCTOR_BLAZE -> {
+                boolean station = step.type.equals(InstructionRegistry.CREATE_ANIMATE_TRAIN_STATION);
+                out.append(indent).append(CREATE_LOCAL).append(station ? ".animateTrainStation(" : ".conductorBlaze(")
+                        .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
+                        .append(step.boolParam(station ? "trainPresent" : "conductor", true)).append(");\n");
+            }
+            case InstructionRegistry.CREATE_CHANGE_SIGNAL_STATE -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".changeSignalState(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", SignalState.")
+                    .append(JavaEmitter.signalState(step)).append(");\n");
+            case InstructionRegistry.CREATE_SET_DISPLAY_BOARD_TEXT -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".setDisplayBoardText(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
+                    .append(step.intParam("line", 0)).append(", ")
+                    .append(step.boolParam("translatable", false) ? "Text.translatable(" : "Text.literal(")
+                    .append(Codegen.jsString(step.stringParam("text", ""))).append("));\n");
+            case InstructionRegistry.CREATE_DYE_DISPLAY_BOARD -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".dyeDisplayBoard(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", ")
+                    .append(step.intParam("line", 0)).append(", DyeColor.")
+                    .append(Codegen.javaIdent(step.stringParam("color", "WHITE").toUpperCase(java.util.Locale.ROOT),
+                            "WHITE"))
+                    .append(");\n");
+            case InstructionRegistry.CREATE_FLASH_DISPLAY_LINK -> out.append(indent)
+                    .append(CREATE_LOCAL).append(".flashDisplayLink(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(");\n");
+            case InstructionRegistry.CREATE_BIRB_ON_TURNTABLE,
+                 InstructionRegistry.CREATE_BIRB_ON_SPINNY_SHAFT -> out.append(indent)
+                    .append(declare(scene, step)).append(CREATE_SPECIAL)
+                    .append(step.type.equals(InstructionRegistry.CREATE_BIRB_ON_TURNTABLE)
+                            ? ".birbOnTurntable(" : ".birbOnSpinnyShaft(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(");\n");
+            case InstructionRegistry.CREATE_SUPER_GLUE -> out.append(indent)
+                    .append(CREATE_EFFECTS).append(".superGlue(")
+                    .append(blockPos(step.intArrayParam("pos", new int[]{0, 1, 0}))).append(", Facing.")
+                    .append(Codegen.direction(step)).append(", ")
+                    .append(step.boolParam("fullBlock", true)).append(");\n");
             case InstructionRegistry.FLOW_BARRIER -> out.append(indent)
                     .append("// barrier '").append(Codegen.comment(step.stringParam("name", "barrier")))
                     .append("' (flattened away)\n");
@@ -544,13 +732,6 @@ public final class KubeJSemitter {
     private static String blockState(Step step) {
         return Codegen.jsString(
                 net.multyfora.easyponders.ponder.BlockStates.normalize(Codegen.blockId(step)));
-    }
-
-    private static String particleConstant(Step step) {
-        String id = Codegen.particleId(step);
-        int colon = id.indexOf(':');
-        String name = (colon < 0 ? id : id.substring(colon + 1)).toUpperCase(java.util.Locale.ROOT);
-        return Codegen.javaIdent(name, "SMOKE");
     }
 
     private static String pointing(Step step) {

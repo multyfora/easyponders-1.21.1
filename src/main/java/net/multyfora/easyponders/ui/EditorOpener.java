@@ -182,18 +182,31 @@ public final class EditorOpener {
 
         @Override
         public java.util.Map<String, com.rieno.guidedtutorials.client.TutorialRegion> tutorialTargets() {
-            float scale = renderScale();
             java.util.Map<String, com.rieno.guidedtutorials.client.TutorialRegion> targets = new java.util.LinkedHashMap<>();
             for (UIElement element : modularUI.getAllElements()) {
                 String id = element.getId();
-                if (id == null || !id.startsWith(TUTORIAL_PREFIX) || !element.isDisplayed()) {
+                if (id == null || !id.startsWith(TUTORIAL_PREFIX) || targets.containsKey(id) || !shown(element)) {
                     continue;
                 }
-                targets.putIfAbsent(id, new com.rieno.guidedtutorials.client.TutorialRegion(
-                        Math.round(element.getPositionX() * scale), Math.round(element.getPositionY() * scale),
-                        Math.round(element.getSizeWidth() * scale), Math.round(element.getSizeHeight() * scale)));
+                com.rieno.guidedtutorials.client.TutorialRegion region =
+                        com.rieno.guidedtutorials.client.TutorialRenderTargets.transformed(element.getLocalToWorldPose(),
+                                element.getPositionX(), element.getPositionY(),
+                                element.getSizeWidth(), element.getSizeHeight())
+                                .clip(width, height);
+                if (!region.empty()) {
+                    targets.put(id, region);
+                }
             }
             return targets;
+        }
+
+        private static boolean shown(UIElement element) {
+            for (UIElement at = element; at != null; at = at.getParent()) {
+                if (!at.isVisible() || !at.isDisplayed() || at.getStyle().opacity() <= 0f) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         @Override

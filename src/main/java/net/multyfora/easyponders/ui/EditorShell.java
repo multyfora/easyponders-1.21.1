@@ -725,7 +725,7 @@ public final class EditorShell {
         panel.addChild(Theme.heading("Keyboard"));
         String[][] rows = {
                 {"Ctrl+K", "Command palette"},
-                {"1 – 7", "View, Pick, Place, Rotate, Debug, Erase, Select"},
+                {"1 - 7", "View, Pick, Place, Rotate, Debug, Erase, Select"},
                 {"F", "Frame the camera"},
                 {"Ctrl+Scroll", "Zoom the timeline"},
                 {"Delete", "Delete the selected step"},
