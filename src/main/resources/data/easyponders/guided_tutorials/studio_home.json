@@ -4,6 +4,15 @@
   "screen": "easyponders:studio/home",
   "trigger": "first_open",
   "revision": 1,
+  "overlay": {
+    "dim_color": "#0E0E11",
+    "highlight_color": "#7F7DE8",
+    "panel_color": "#18171B",
+    "border_color": "#5F5DBA",
+    "text_color": "#D9D6DC",
+    "title_color": "#7F7DE8",
+    "muted_color": "#A09DA6"
+  },
   "steps": [
     {
       "id": "welcome",
